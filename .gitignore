@@ -25,3 +25,4 @@ keystore.properties
 *.db
 *.sqlite*
 *.dump
+/tmp
