@@ -76,6 +76,7 @@ public final class MiStepHost {
     private final Object factory;
     private final Object transitions;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final StariRail stariRail = new StariRail(main, MiStepHost::log);
 
     private volatile Slot[] slots = new Slot[SLOT_COUNT];
     private final java.util.ArrayList<Slot> sideOrder = new java.util.ArrayList<>();
@@ -515,6 +516,7 @@ public final class MiStepHost {
         workspaceSettings = new WorkspaceSettingsClient(this.ctx, main, options -> {
             workspaceOptions = options;
             if (topBar != null) topBar.applyOptions(options);
+            syncStariRail();
             requestCompaction();
             if (!options.keepOnLock && retainedForLock) {
                 retainedForLock = false;
@@ -1674,6 +1676,15 @@ public final class MiStepHost {
         });
     }
 
+    /** StariM RS draws its own monitor strip; borrow that strip into the shortcut rail slot. */
+    private void syncStariRail() {
+        boolean wanted = root != null && root.getVisibility() == View.VISIBLE
+                && workspaceOptions.stariRail && StariRailSupport.installed(ctx);
+        boolean borrowed = stariRail.sync(wanted,
+                wanted && topBar != null ? topBar.railHost() : null);
+        if (topBar != null) topBar.setStariBorrowed(borrowed);
+    }
+
     /** Transfer live tasks first. Removing a SurfaceView while still bound hides its task. */
     private void suspendSession(String reason) {
         if (topBar != null) topBar.closeQuickAppPicker();
@@ -1775,6 +1786,7 @@ public final class MiStepHost {
         root.setVisibility(View.GONE);
         setMirrorLayerVisible(false);
         scene = SUSPENDED;
+        syncStariRail();
         publishDesktopSideTasks();
         log("host hidden; live TaskView bindings retained: " + describeTasks());
         releaseVisibleNativeRetainedTask();
@@ -1885,6 +1897,7 @@ public final class MiStepHost {
             root.setVisibility(View.GONE);
             setMirrorLayerVisible(false);
             scene = SUSPENDED;
+            syncStariRail();
             publishDesktopSideTasks();
             log("host suspended; all side tasks returned alive: " + describeTasks());
             if(DeviceProfile.isTablet(ctx))scheduleDisplayGeometryRefresh();
@@ -2011,6 +2024,7 @@ public final class MiStepHost {
         consumePendingMainSide();
         setWorkspaceAlpha(0f);
         root.setVisibility(View.VISIBLE);
+        syncStariRail();
         setMirrorLayerVisible(true);
         main.postDelayed(this::collapseStatusBarPanels, 220L);
         beginWorkspaceEntry(() -> {
@@ -2122,6 +2136,7 @@ public final class MiStepHost {
     private void completeWorkspaceResume(long epoch, boolean retained) {
         if (scene != RESUMING || sceneEpoch != epoch) return;
         scene = ACTIVE;
+        syncStariRail();
         retainedOnExit = false;
         configureTabletTools();
         publishDesktopSideTasks();
@@ -3844,6 +3859,7 @@ public final class MiStepHost {
         root.post(this::updateTopBarState);
         loadWallpaperBackdrop();
         beginWorkspaceEntry(null);
+        syncStariRail();
         // Keep corner activation disabled while active; HyperOS GestureStub owns back gestures.
         HotZoneGesture.raiseAll(ctx);
         // v0.9.9：心跳保证热区始终在位上（面板关闭路径异常时也能自动恢复，否则会卡在"撤下"）。

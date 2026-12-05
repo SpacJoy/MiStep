@@ -161,6 +161,8 @@ class TestBar extends FrameLayout {
  int tabletHeaderHeight;float tabletToolsProgress=1f;boolean tabletToolsExpanded,taskCellsCovered;
  android.animation.ValueAnimator tabletToolsAnimator;
  final View quickRail=new View(getContext());
+ final View stariRail=new View(getContext());
+ void applyRailMode(){}void setStariBorrowed(boolean borrowed){}FrameLayout railHost(){return this;}
  ControlsHeader header,tabletHeader;TopBarGeometry geometry=new TopBarGeometry(1200,600,0,2.5f);
  final Map<String,Integer> actions=new HashMap<>();int steps;
  final Listener listener=new Listener();

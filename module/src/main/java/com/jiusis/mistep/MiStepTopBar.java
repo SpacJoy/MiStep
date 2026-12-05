@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -19,6 +20,8 @@ final class MiStepTopBar extends FrameLayout {
     private ControlsHeader tabletHeader;
     private WorkspaceOptions options = WorkspaceOptions.DEFAULT;
     private final QuickAppRail quickRail;
+    private final FrameLayout stariRail;
+    private boolean stariBorrowed;
     private final QuickAppPicker appPicker = new QuickAppPicker();
     private List<QuickApp> availableApps;
     private final MiStepControlCenter controlCenter;
@@ -67,8 +70,7 @@ final class MiStepTopBar extends FrameLayout {
                 MiStepClipboard.get(getContext()).close();
                 MiStepScanner.closeImmediately();
                 try {
-                    appPicker.show(getContext(), availableApps, glassWallpaper, glassWidth, glassHeight,
-                            () -> quickRail.setApps(QuickAppPins.arrange(getContext(), availableApps)));
+                    openAppPicker();
                 } catch (Throwable unavailable) {
                     appPicker.close();
                     android.widget.Toast.makeText(getContext(), "暂时无法打开应用选择框",
@@ -78,8 +80,19 @@ final class MiStepTopBar extends FrameLayout {
             }
         });
         addView(quickRail, new FrameLayout.LayoutParams(-1, 1));
+        stariRail = new FrameLayout(context);
+        stariRail.setVisibility(View.GONE);
+        addView(stariRail, new FrameLayout.LayoutParams(-1, 1));
         controlCenter = new MiStepControlCenter(context);
         addView(controlCenter, new FrameLayout.LayoutParams(-1, 1));
+    }
+
+    /** Shortcut rail geometry, so the borrowed StariM strip lands exactly where the icons would. */
+    ViewGroup railHost() { return stariRail; }
+
+    private void openAppPicker() {
+        appPicker.show(getContext(), availableApps, glassWallpaper, glassWidth, glassHeight,
+                () -> quickRail.setApps(QuickAppPins.arrange(getContext(), availableApps)));
     }
 
     void setMainOnRight(boolean right) {
@@ -94,6 +107,18 @@ final class MiStepTopBar extends FrameLayout {
         applyHeaderOptions(header);
         if (tabletHeader != null) applyHeaderOptions(tabletHeader);
         controlCenter.applyOptions(options);
+    }
+
+    private void applyRailMode() {
+        quickRail.setVisibility(stariBorrowed ? View.GONE : View.VISIBLE);
+        stariRail.setVisibility(stariBorrowed ? View.VISIBLE : View.GONE);
+    }
+
+    /** The rail hands itself to StariM RS whenever its strip is inside our container. */
+    void setStariBorrowed(boolean borrowed) {
+        if (stariBorrowed == borrowed) return;
+        stariBorrowed = borrowed;
+        applyRailMode();
     }
 
     private void applyHeaderOptions(ControlsHeader header) {
@@ -178,6 +203,7 @@ final class MiStepTopBar extends FrameLayout {
             setClipBounds(null);
             controlCenter.setAlpha(1f);
             quickRail.setAlpha(1f);
+            stariRail.setAlpha(1f);
             return;
         }
         int top = Math.min(tabletHeaderHeight, getHeight());
@@ -185,6 +211,7 @@ final class MiStepTopBar extends FrameLayout {
         setClipBounds(new Rect(0, top, getWidth(), bottom));
         controlCenter.setAlpha(tabletToolsProgress);
         quickRail.setAlpha(tabletToolsProgress);
+        stariRail.setAlpha(tabletToolsProgress);
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
@@ -262,6 +289,10 @@ final class MiStepTopBar extends FrameLayout {
         r.height = geometry.railHeight;
         r.topMargin = geometry.railTop;
         r.leftMargin = r.rightMargin = geometry.edge;
+        FrameLayout.LayoutParams s = (FrameLayout.LayoutParams) stariRail.getLayoutParams();
+        s.height = geometry.railHeight;
+        s.topMargin = geometry.railTop;
+        s.leftMargin = s.rightMargin = geometry.edge;
         FrameLayout.LayoutParams c = (FrameLayout.LayoutParams) controlCenter.getLayoutParams();
         c.width = geometry.controlWidth;
         c.height = Math.max(1, geometry.blankBottom - geometry.blankTop);

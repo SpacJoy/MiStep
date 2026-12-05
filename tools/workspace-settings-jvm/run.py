@@ -79,6 +79,17 @@ public class SettingsRegression {
   check(c.resolver.notifications==notifications,"failed write does not notify");
   check(new WorkspaceOptions(0,0,99).entryGesture==0,"unknown entry stored value uses corner");
   check(WorkspaceSettingsStore.decode(new Bundle()).entryGesture==0,"old provider snapshot retains corner");
+  c.prefs.commit=true;
+  check(!WorkspaceSettingsStore.decode(new Bundle()).stariRail,"old provider snapshot keeps the rail off");
+  check(!new WorkspaceOptions(0,0).stariRail,"stari rail is off by default");
+  WorkspaceOptions rail=WorkspaceSettingsStore.read(c).withStariRail(true);
+  check(rail.stariRail,"stari rail can be enabled");
+  check(WorkspaceSettingsStore.write(c,rail),"stari rail is persisted");
+  check(WorkspaceSettingsStore.read(c).stariRail,"stari rail survives a reload");
+  check(WorkspaceSettingsStore.bundle(rail).getBoolean("stari_rail",false),"stari rail is exported");
+  check(rail.withVisible(5,false).stariRail,"unrelated edits keep the rail choice");
+  check(rail.withScrollSideTasks(true).stariRail,"side task edits keep the rail choice");
+  check(!WorkspaceSettingsStore.read(c).withStariRail(false).stariRail,"stari rail can be turned off again");
   try {WorkspaceSettingsStore.decode(null);throw new AssertionError("missing snapshot accepted");}
   catch(IllegalArgumentException expected){checks++;}
   System.out.println("production settings migration, lock preference and gesture gate checks="+checks+" passed");

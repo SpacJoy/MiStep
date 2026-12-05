@@ -211,6 +211,22 @@ final class WorkspaceSettingsPage extends FrameLayout {
         });
         sideRow.setOnClickListener(v -> scrollSideTasks.toggle());
         interaction.addView(sideRow);
+        if (StariRailSupport.installed(activity)) {
+            divider(interaction);
+            LinearLayout railRow = row();
+            TextView railLabel = text("图标栏显示设备信息", 17, primary);
+            railLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            railRow.addView(railLabel, new LinearLayout.LayoutParams(0, -2, 1));
+            Switch stariRail = settingsSwitch("图标栏显示设备信息", options.stariRail);
+            railRow.addView(stariRail, new LinearLayout.LayoutParams(-2, -2));
+            stariRail.setOnCheckedChangeListener((button, checked) -> {
+                WorkspaceOptions current = WorkspaceSettingsStore.read(activity);
+                if (current.stariRail == checked) return;
+                if (!persist(current.withStariRail(checked))) button.setChecked(!checked);
+            });
+            railRow.setOnClickListener(v -> stariRail.toggle());
+            interaction.addView(railRow);
+        }
         add(interaction, 0, 12);
         section("诊断");
         LinearLayout diagnostics = card();

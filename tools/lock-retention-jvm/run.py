@@ -103,6 +103,7 @@ public class MiStepHost {
  void refreshDisplayGeometry(){}void consumePendingMainSide(){}void setWorkspaceAlpha(float value){workspaceAlpha=value;}
  void collapseStatusBarPanels(){}void configureTabletTools(){}void requestCompaction(){}
  void refreshQuickApps(){}void finishPendingSuspend(){}void updateHint(Slot s){}
+ void syncStariRail(){}
  void restoreRetainedWorkspaceSurfaces(){
  check(!keyguardLocked&&keyguardWindowHidden&&retainedForLock,"real parents restored only after authentication and before reveal");restoredSurfaces=true;}
  void reassertSideTaskViews(String reason){reasserts++;}

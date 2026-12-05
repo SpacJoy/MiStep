@@ -16,7 +16,7 @@ final class WorkspaceOptions {
     private static final int KNOWN_BUTTONS = (1 << 19) - 1;
     static final WorkspaceOptions DEFAULT = new WorkspaceOptions(0, GROW_IN_PLACE, STATUS_BAR_INWARD);
     final int hiddenButtons, swapMode, entryGesture;
-    final boolean keepOnLock, scrollSideTasks;
+    final boolean keepOnLock, scrollSideTasks, stariRail;
 
     WorkspaceOptions(int hiddenButtons, int swapMode) {
         this(hiddenButtons, swapMode, STATUS_BAR_INWARD);
@@ -32,12 +32,18 @@ final class WorkspaceOptions {
 
     WorkspaceOptions(int hiddenButtons, int swapMode, int entryGesture, boolean keepOnLock,
             boolean scrollSideTasks) {
+        this(hiddenButtons, swapMode, entryGesture, keepOnLock, scrollSideTasks, false);
+    }
+
+    WorkspaceOptions(int hiddenButtons, int swapMode, int entryGesture, boolean keepOnLock,
+            boolean scrollSideTasks, boolean stariRail) {
         this.hiddenButtons = hiddenButtons & KNOWN_BUTTONS;
         this.swapMode = swapMode == FIXED_MAIN ? FIXED_MAIN : GROW_IN_PLACE;
         this.entryGesture = entryGesture == BOTTOM_CENTER_OUTWARD
                 ? BOTTOM_CENTER_OUTWARD : STATUS_BAR_INWARD;
         this.keepOnLock = keepOnLock;
         this.scrollSideTasks = scrollSideTasks;
+        this.stariRail = stariRail;
     }
 
     boolean visible(int button) {
@@ -48,20 +54,29 @@ final class WorkspaceOptions {
     WorkspaceOptions withVisible(int button, boolean visible) {
         visible(button);
         return new WorkspaceOptions(visible ? hiddenButtons & ~(1 << button)
-                : hiddenButtons | (1 << button), swapMode, entryGesture, keepOnLock, scrollSideTasks);
+                : hiddenButtons | (1 << button), swapMode, entryGesture, keepOnLock, scrollSideTasks,
+                stariRail);
     }
 
     WorkspaceOptions withSwapMode(int mode) {
-        return new WorkspaceOptions(hiddenButtons, mode, entryGesture, keepOnLock, scrollSideTasks);
+        return new WorkspaceOptions(hiddenButtons, mode, entryGesture, keepOnLock, scrollSideTasks,
+                stariRail);
     }
     WorkspaceOptions withEntryGesture(int mode) {
-        return new WorkspaceOptions(hiddenButtons, swapMode, mode, keepOnLock, scrollSideTasks);
+        return new WorkspaceOptions(hiddenButtons, swapMode, mode, keepOnLock, scrollSideTasks,
+                stariRail);
     }
     WorkspaceOptions withKeepOnLock(boolean keep) {
-        return new WorkspaceOptions(hiddenButtons, swapMode, entryGesture, keep, scrollSideTasks);
+        return new WorkspaceOptions(hiddenButtons, swapMode, entryGesture, keep, scrollSideTasks,
+                stariRail);
     }
     WorkspaceOptions withScrollSideTasks(boolean enabled) {
-        return new WorkspaceOptions(hiddenButtons, swapMode, entryGesture, keepOnLock, enabled);
+        return new WorkspaceOptions(hiddenButtons, swapMode, entryGesture, keepOnLock, enabled,
+                stariRail);
+    }
+    WorkspaceOptions withStariRail(boolean enabled) {
+        return new WorkspaceOptions(hiddenButtons, swapMode, entryGesture, keepOnLock, scrollSideTasks,
+                enabled);
     }
 
     boolean mainOnRightAfterSwap(boolean currentRight) {
